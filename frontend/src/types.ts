@@ -1,6 +1,7 @@
 // Mirrors the Go store.Index JSON structure exactly.
 
-export interface LocationRecord {
+export interface DriverRecord {
+  id: string
   name: string
   lat: number
   lng: number
@@ -9,12 +10,12 @@ export interface LocationRecord {
 
 export interface H3Index {
   resolution_descriptions: Record<string, string>
-  locations: LocationRecord[]
+  drivers: DriverRecord[]
 }
 
-// CellGroup groups locations that share the same H3 cell at a given resolution.
+// CellGroup groups drivers that share the same H3 cell at a given resolution.
 export interface CellGroup {
   cellId: string
   resolution: number
-  locations: LocationRecord[]
+  drivers: DriverRecord[]
 }

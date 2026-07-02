@@ -67,9 +67,12 @@
     }
     #cell-info .placeholder { color: #555; font-size: 13px; font-style: italic; }
     #cell-id { font-family: monospace; font-size: 13px; color: #7ec8e3; word-break: break-all; margin-bottom: 8px; }
+    #cell-count { font-size: 20px; font-weight: 700; color: #4a90d9; margin-bottom: 8px; }
     #cell-locations { list-style: none; }
     #cell-locations li { font-size: 13px; color: #ccc; padding: 3px 0; }
     #cell-locations li::before { content: "• "; color: #4a90d9; }
+    #cell-locations li.overflow { color: #555; font-style: italic; }
+    #cell-locations li.overflow::before { content: ""; }
 
     #map { flex: 1; }
 
@@ -114,7 +117,7 @@
 
     <div class="section-title">Click a cell</div>
     <div id="cell-info">
-      <div class="placeholder">Click any hexagon on the map to see its H3 index and the locations it contains.</div>
+      <div class="placeholder">Click any hexagon on the map to see its H3 index and the drivers it contains.</div>
     </div>
   </div>
 

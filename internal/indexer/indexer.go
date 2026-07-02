@@ -1,35 +1,35 @@
 package indexer
 
 import (
-	"github.com/lcandidodasilva/h3demo/internal/locations"
+	"github.com/lcandidodasilva/h3demo/internal/drivers"
 	h3 "github.com/uber/h3-go/v4"
 )
 
-// IndexedLocation holds a location with its H3 cell IDs at multiple resolutions.
-type IndexedLocation struct {
-	Location locations.Location
+// IndexedDriver holds a driver with its H3 cell IDs at multiple resolutions.
+type IndexedDriver struct {
+	Driver drivers.Driver
 	// Cells maps resolution (int) to H3 cell ID string.
 	Cells map[int]string
 }
 
-// IndexLocation computes the H3 cell for a GPS coordinate at each requested resolution.
-func IndexLocation(loc locations.Location, resolutions []int) IndexedLocation {
+// IndexDriver computes the H3 cell for a GPS coordinate at each requested resolution.
+func IndexDriver(drv drivers.Driver, resolutions []int) IndexedDriver {
 	cells := make(map[int]string, len(resolutions))
 	for _, res := range resolutions {
-		cell, err := h3.LatLngToCell(h3.LatLng{Lat: loc.Lat, Lng: loc.Lng}, res)
+		cell, err := h3.LatLngToCell(h3.LatLng{Lat: drv.Lat, Lng: drv.Lng}, res)
 		if err != nil {
 			panic(err)
 		}
 		cells[res] = cell.String()
 	}
-	return IndexedLocation{Location: loc, Cells: cells}
+	return IndexedDriver{Driver: drv, Cells: cells}
 }
 
-// IndexAll indexes a slice of locations at all given resolutions.
-func IndexAll(locs []locations.Location, resolutions []int) []IndexedLocation {
-	result := make([]IndexedLocation, len(locs))
-	for i, loc := range locs {
-		result[i] = IndexLocation(loc, resolutions)
+// IndexAll indexes a slice of drivers at all given resolutions.
+func IndexAll(drvs []drivers.Driver, resolutions []int) []IndexedDriver {
+	result := make([]IndexedDriver, len(drvs))
+	for i, drv := range drvs {
+		result[i] = IndexDriver(drv, resolutions)
 	}
 	return result
 }

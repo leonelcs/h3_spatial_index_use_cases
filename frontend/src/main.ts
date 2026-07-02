@@ -6,6 +6,8 @@ import { renderCells } from './h3layer'
 const RESOLUTIONS = [3, 5, 7, 10] as const
 type Resolution = (typeof RESOLUTIONS)[number]
 
+const MAX_SHOWN = 15
+
 async function loadIndex(): Promise<H3Index> {
   const response = await fetch('/h3index.json')
   if (!response.ok) {
@@ -24,13 +26,23 @@ function updateResolutionInfo(resolution: Resolution, descriptions: Record<strin
   if (resDesc) resDesc.textContent = descriptions[String(resolution)] ?? ''
 }
 
-function updateCellInfo(cellId: string, locationNames: string[]): void {
+function updateCellInfo(cellId: string, count: number, driverNames: string[]): void {
   const cellInfo = document.getElementById('cell-info')
   if (!cellInfo) return
+
+  const shown = driverNames.slice(0, MAX_SHOWN)
+  const overflow = driverNames.length - shown.length
+
+  const overflowItem = overflow > 0
+    ? `<li class="overflow">+ ${overflow} more</li>`
+    : ''
+
   cellInfo.innerHTML = `
     <div id="cell-id">${cellId}</div>
+    <div id="cell-count">${count} driver${count !== 1 ? 's' : ''}</div>
     <ul id="cell-locations">
-      ${locationNames.map((n) => `<li>${n}</li>`).join('')}
+      ${shown.map((n) => `<li>${n}</li>`).join('')}
+      ${overflowItem}
     </ul>
   `
 }
@@ -48,7 +60,7 @@ async function main(): Promise<void> {
 
   map.on('load', () => {
     updateResolutionInfo(currentResolution, index.resolution_descriptions)
-    renderCells(map, index.locations, currentResolution, updateCellInfo)
+    renderCells(map, index.drivers, currentResolution, updateCellInfo)
 
     document.querySelectorAll<HTMLButtonElement>('.res-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -57,7 +69,7 @@ async function main(): Promise<void> {
         currentResolution = res
         setActiveButton(res)
         updateResolutionInfo(res, index.resolution_descriptions)
-        renderCells(map, index.locations, res, updateCellInfo)
+        renderCells(map, index.drivers, res, updateCellInfo)
       })
     })
   })
